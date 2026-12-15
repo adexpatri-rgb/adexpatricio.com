@@ -140,11 +140,44 @@
 
 </main>
 <script>
-  // fondo: ondas en ascii pegadas a la página (se desplazan con el scroll); se aceleran cuando suena el reproductor
+  // fondo: ondas en ascii pegadas a la página. En silencio van muy tranquilas;
+  // con el reproductor sonando reaccionan a la música (graves = ondas desde la foto, agudos = brillo).
   (function(){
     var pre=document.getElementById('ascii'), au=document.getElementById('audio');
-    var RAMP=' .-:/=+*#@', cols=0, rows=0, cx=0, cy=0, t=0, e=1, last=0;
+    var RAMP=' .-:/=+*#@', cols=0, rows=0, cx=0, cy=0, t=0, rp=0, last=0;
+    var L=0, B=0, H=0;            // nivel, graves, agudos (suavizados, 0..1)
+    var ctx, an, buf;
     var still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // analizador de audio: se crea con el primer clic en el reproductor (los navegadores lo exigen)
+    function initAudio(){
+      try{
+        if(!ctx){
+          var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+          ctx=new AC();
+          var src=ctx.createMediaElementSource(au);
+          an=ctx.createAnalyser(); an.fftSize=512; an.smoothingTimeConstant=.7;
+          src.connect(an); an.connect(ctx.destination);
+          buf=new Uint8Array(an.frequencyBinCount);
+        }
+        if(ctx.state==='suspended') ctx.resume();
+      }catch(err){}
+    }
+    document.getElementById('player').addEventListener('click',initAudio,true);
+    au.addEventListener('play',function(){ if(ctx&&ctx.state==='suspended') ctx.resume(); });
+
+    function avg(a,b){ var s=0; for(var k=a;k<b;k++) s+=buf[k]; return s/((b-a)*255); }
+    function env(cur,target,up,down){ return cur+(target-cur)*(target>cur?up:down); }
+    function listen(){
+      var l=0,b=0,h=0;
+      if(an && !au.paused){
+        an.getByteFrequencyData(buf);
+        b=avg(1,4); l=avg(1,60); h=avg(40,140);
+        b=Math.max(0,(b-.35)/.65); h=Math.min(1,h*2.2); l=Math.min(1,l*1.6);
+      }
+      L=env(L,l,.35,.06); B=env(B,b,.6,.12); H=env(H,h,.4,.08);
+    }
+
     function size(){
       var m=document.createElement('span'); m.textContent='MMMMMMMMMM';
       m.style.cssText='position:absolute;visibility:hidden;font:12px Courier Prime,Courier New,monospace';
@@ -153,17 +186,19 @@
       var h=Math.max(document.documentElement.scrollHeight, innerHeight);
       cols=Math.ceil(document.documentElement.clientWidth/cw); rows=Math.floor(h/14);
       pre.style.height=h+'px';
-      // las ondas circulares salen desde la foto
-      var r=document.getElementById('foto').getBoundingClientRect();
+      var r=document.getElementById('foto').getBoundingClientRect();   // las ondas circulares salen de la foto
       cx=(r.left+r.width/2)/cw; cy=(r.top+scrollY+r.height/2)/14;
     }
     function draw(){
       var out='', n=RAMP.length-1;
+      var ar=.25+B*2.4, ah=.6+H*1.2, M=2+ah+ar, gain=.9+L*.55;
       for(var y=0;y<rows;y++){
         for(var x=0;x<cols;x++){
           var dx=x-cx, dy=(y-cy)*2, d=Math.sqrt(dx*dx+dy*dy);
-          var v=Math.sin(x*.11+t*1.3)+Math.sin(y*.23-t*1.1+x*.05)+Math.sin((x+y*1.6)*.06+t*.6)+Math.sin(d*.22-t*2.2)*.8*e;
-          v=(v+3+.8*e)/(6+1.6*e);
+          var v=Math.sin(x*.11+t*1.3)+Math.sin(y*.23-t*1.1+x*.05)
+               +Math.sin((x+y*1.6)*.06+t*.6)*ah
+               +Math.sin(d*.22-rp)*ar*Math.max(.35,1-d/260);
+          v=Math.min(1,((v+M)/(2*M))*gain);
           out+=RAMP[Math.max(0,Math.min(n,Math.round(Math.pow(v,2.6)*n*1.6)))];
         }
         out+='\n';
@@ -172,10 +207,12 @@
     }
     function loop(now){
       requestAnimationFrame(loop);
-      if(now-last<66) return;            // ~15 cuadros por segundo
+      var playing=an&&!au.paused;
+      if(now-last<(playing?33:66)) return;          // ~30 fps con música, ~15 en silencio
       var dt=Math.min(.1,(now-last)/1000); last=now;
-      e+=(((au&&!au.paused)?1.9:1)-e)*.04;
-      t+=dt*.55*e;
+      listen();
+      t+=dt*(.22+L*1.4);                            // en silencio: muy lento
+      rp+=dt*(.5+B*7);                              // los graves empujan las ondas desde la foto
       draw();
     }
     size(); draw();
