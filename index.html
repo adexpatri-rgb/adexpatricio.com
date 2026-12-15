@@ -26,7 +26,7 @@
   .float{perspective:700px;width:min(260px,64vw);margin:0 auto 48px}
   .float .polaroid{margin:0}
   h1{font-weight:400;font-size:28px;letter-spacing:.02em}
-  h1 .cursor{display:inline-block;width:.55em;border-bottom:2px solid var(--text);margin-left:2px;animation:blink 1s steps(1) infinite}
+  h1 .cursor{margin-left:1px;-webkit-animation:blink 1s steps(1) infinite;animation:blink 1s steps(1) infinite}
   .tag{color:var(--muted);margin-top:6px}
 
   section{margin-bottom:96px}
@@ -68,7 +68,8 @@
 
   @keyframes in{from{opacity:0;transform:rotate(-1.2deg) translateY(12px)}to{opacity:1;transform:rotate(-1.2deg)}}
   @keyframes blink{50%{opacity:0}}
-  @media (prefers-reduced-motion:reduce){.polaroid,h1 .cursor{animation:none}}
+  @-webkit-keyframes blink{50%{opacity:0}}
+  @media (prefers-reduced-motion:reduce){.polaroid{animation:none}}
 </style>
 </head>
 <body>
@@ -80,7 +81,7 @@
       <button type="button" data-set-lang="en" aria-pressed="false">en</button>
     </div>
     <div class="float"><img class="polaroid" id="foto" src="img/adex.jpg" alt="adex patricio" width="988" height="1252"></div>
-    <h1><span id="name">adex patricio</span><span class="cursor" aria-hidden="true"></span></h1>
+    <h1><span id="name">adex patricio</span><span class="cursor" aria-hidden="true">_</span></h1>
     <p class="tag" data-i18n="tag">producción musical · mix/master · music business</p>
 
     <div class="player" id="player">
@@ -221,7 +222,7 @@
 
   // efecto máquina de escribir en el nombre
   (function(){
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    
     var el=document.getElementById('name'), txt=el.textContent, i=0;
     el.textContent='';
     setTimeout(function t(){ el.textContent=txt.slice(0,++i); if(i<txt.length) setTimeout(t,90+Math.random()*60); },700);
