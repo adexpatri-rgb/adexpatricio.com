@@ -58,7 +58,8 @@
   .cover{width:56px;height:56px;flex:none;object-fit:cover;box-shadow:0 1px 2px rgba(0,0,0,.08),0 6px 16px rgba(0,0,0,.08);transition:opacity .35s}
   .meta{flex:1;min-width:0;line-height:1.35;transition:opacity .35s}
   .meta b{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .meta span{color:var(--muted);font-size:14px}
+  .meta span{display:block;color:var(--muted);font-size:14px}
+  .meta .role{font-size:12px;margin-top:2px;letter-spacing:.02em}
   .fade{opacity:0}
   .play{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--text);background:none;color:var(--text);cursor:pointer;display:grid;place-items:center;transition:background .2s,color .2s}
   .play:hover{background:var(--text);color:var(--bg)}
@@ -101,7 +102,7 @@
       <div class="label"><span>my work</span><span id="count">1/5</span></div>
       <div class="track">
         <img class="cover" id="cover" src="img/covers/rutas-del-amor.jpg" alt="" width="56" height="56">
-        <div class="meta" id="meta"><b id="title">Rutas del Amor</b><span id="artist">FRAN</span></div>
+        <div class="meta" id="meta"><b id="title">Rutas del Amor</b><span id="artist">FRAN</span><span class="role" id="role">producción musical</span></div>
         <div class="ctrls">
           <button class="skip" type="button" id="prev" aria-label="anterior">
             <svg viewBox="0 0 14 14" fill="currentColor"><path d="M2 2h1.6v10H2zM12 2v10L4.5 7z"/></svg>
@@ -230,21 +231,26 @@
   // reproductor "my work": fragmentos de 45 s alojados en el sitio
   (function(){
     var T=[
-      {t:'Rutas del Amor', a:'FRAN', f:'rutas-del-amor', id:'6RLjeyc4PjQW3zhs4RuBTu'},
-      {t:'FUCK THE CLUB UP', a:'Young God', f:'fuck-the-club-up', id:'1A3qW5SCLeOaJ58bHhOM9l'},
-      {t:'BESOS A LAS 12', a:'Young God', f:'besos-a-las-12', id:'2gRVtvLGncuXdX74CbMDlj'},
-      {t:'Si Fuera por Mí', a:'María Cerna', f:'si-fuera-por-mi', id:'0A4T4g0XPiJtka8vnTozy3'},
-      {t:'Desierto', a:'FRAN', f:'desierto', id:'3xWDZ5IkHjwknoUCPrkP7B'}
+      {t:'Rutas del Amor', a:'FRAN', f:'rutas-del-amor', id:'6RLjeyc4PjQW3zhs4RuBTu', r:'p'},
+      {t:'FUCK THE CLUB UP', a:'Young God', f:'fuck-the-club-up', id:'1A3qW5SCLeOaJ58bHhOM9l', r:'pm'},
+      {t:'BESOS A LAS 12', a:'Young God', f:'besos-a-las-12', id:'2gRVtvLGncuXdX74CbMDlj', r:'pm'},
+      {t:'Si Fuera por Mí', a:'María Cerna', f:'si-fuera-por-mi', id:'0A4T4g0XPiJtka8vnTozy3', r:'p'},
+      {t:'Desierto', a:'FRAN', f:'desierto', id:'3xWDZ5IkHjwknoUCPrkP7B', r:'p'}
     ];
     var $=function(i){return document.getElementById(i)}, au=$('audio'), i=0;
     var PLAY='<path d="M3 1.5v11l9.5-5.5z"/>', PAUSE='<path d="M2.5 1.5h3v11h-3zM8.5 1.5h3v11h-3z"/>';
     T.forEach(function(x){ new Image().src='img/covers/'+x.f+'.jpg'; });
     function fmt(s){ s=Math.max(0,Math.floor(s||0)); return Math.floor(s/60)+':'+('0'+s%60).slice(-2); }
+    // qué hice en cada canción: p = producción musical, pm = producción + mix/master
+    var ROLE={es:{p:'producción musical', pm:'producción musical · mix/master'},
+              en:{p:'music production', pm:'music production · mix/master'}};
+    function role(){ var l=/^en/.test(document.documentElement.lang)?'en':'es'; $('role').textContent=ROLE[l][T[i].r]; }
+    new MutationObserver(role).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
     function load(n,autoplay){
       i=(n+T.length)%T.length; var x=T[i];
       $('cover').classList.add('fade'); $('meta').classList.add('fade');
       setTimeout(function(){
-        $('cover').src='img/covers/'+x.f+'.jpg'; $('title').textContent=x.t; $('artist').textContent=x.a;
+        $('cover').src='img/covers/'+x.f+'.jpg'; $('title').textContent=x.t; $('artist').textContent=x.a; role();
         $('cover').classList.remove('fade'); $('meta').classList.remove('fade');
       },200);
       $('count').textContent=(i+1)+'/'+T.length;
