@@ -70,6 +70,8 @@
   .time{min-width:34px;text-align:right;font-variant-numeric:tabular-nums}
   .sp{display:inline-block;margin-top:10px;font-size:12px;color:var(--muted)}
 
+  .playlist{display:inline-block;margin-top:14px;font-size:13px;background:var(--bg);padding:0 4px}
+
   footer{color:var(--muted);font-size:13px;text-align:center;padding-top:24px}
 
   @keyframes in{from{opacity:0;transform:rotate(-1.2deg) translateY(12px)}to{opacity:1;transform:rotate(-1.2deg)}}
@@ -115,6 +117,7 @@
       <a class="sp" id="sp" href="#" target="_blank" rel="noopener"><span data-i18n="sp">escuchar completa en spotify</span> ↗</a>
       <audio id="audio" preload="none"></audio>
     </div>
+    <a class="playlist" href="https://open.spotify.com/playlist/2RqpFDdTzXLgX0BMMIaXcz" target="_blank" rel="noopener"><span data-i18n="pl">playlist con todo mi trabajo</span> ↗</a>
   </header>
 
   <section>
@@ -289,7 +292,7 @@
           bio2:'i bring artists\u2019 projects into a tangible space through music and creativity.',
           services:'services', s1:'music production', s2:'mix/master',
           contact:'contact', quote:'for a quote on your project, message me on instagram:',
-          sp:'listen to the full song on spotify'}
+          sp:'listen to the full song on spotify', pl:'playlist with all my work'}
     };
     var nodes=document.querySelectorAll('[data-i18n]'), es={};
     nodes.forEach(function(n){ es[n.dataset.i18n]=n.textContent; });
