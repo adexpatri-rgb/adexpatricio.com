@@ -34,6 +34,11 @@
   .list li{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}
   .list li span:last-child{color:var(--muted);text-align:right}
 
+  .lang{text-align:center;margin-bottom:40px;font-size:14px;color:var(--muted)}
+  .lang button{font:inherit;color:inherit;background:none;border:0;padding:4px 6px;cursor:pointer}
+  .lang button[aria-pressed="true"]{color:var(--text);text-decoration:underline;text-underline-offset:4px}
+  .lang button:hover{color:var(--text)}
+
   footer{color:var(--muted);font-size:13px;text-align:center;padding-top:24px}
 
   @keyframes in{from{opacity:0;transform:rotate(-1.2deg) translateY(12px)}to{opacity:1;transform:rotate(-1.2deg)}}
@@ -45,28 +50,32 @@
 <main>
 
   <header class="hero">
+    <div class="lang" role="group" aria-label="idioma / language">
+      <button type="button" data-set-lang="es" aria-pressed="true">es</button> /
+      <button type="button" data-set-lang="en" aria-pressed="false">en</button>
+    </div>
     <img class="polaroid" src="img/adex.jpg" alt="adex patricio" width="988" height="1252">
     <h1><span id="name">adex patricio</span><span class="cursor" aria-hidden="true"></span></h1>
-    <p class="tag">producción musical · mezcla/master · music business</p>
+    <p class="tag" data-i18n="tag">producción musical · mezcla/master · music business</p>
   </header>
 
   <section>
-    <p>productor e ingeniero de audio en monterrey, nuevo león. co-fundador de radical records.</p>
-    <p>llevo proyectos de artistas a un espacio tangible desde el aspecto musical y creativo.</p>
+    <p data-i18n="bio1">productor e ingeniero de audio en monterrey, nuevo león. co-fundador de radical records.</p>
+    <p data-i18n="bio2">llevo proyectos de artistas a un espacio tangible desde el aspecto musical y creativo.</p>
   </section>
 
   <section>
-    <h2>servicios</h2>
+    <h2 data-i18n="services">servicios</h2>
     <ul class="list">
-      <li>producción musical</li>
-      <li>mezcla</li>
-      <li>master</li>
+      <li data-i18n="s1">producción musical</li>
+      <li data-i18n="s2">mezcla</li>
+      <li data-i18n="s3">master</li>
     </ul>
   </section>
 
   <section>
-    <h2>contacto</h2>
-    <p>para cotizar tu proyecto, escríbeme por instagram:<br>
+    <h2 data-i18n="contact">contacto</h2>
+    <p><span data-i18n="quote">para cotizar tu proyecto, escríbeme por instagram:</span><br>
       <a href="https://instagram.com/adexpatricio" target="_blank" rel="noopener">@adexpatricio</a></p>
   </section>
 
@@ -74,6 +83,30 @@
 
 </main>
 <script>
+  // español / inglés
+  (function(){
+    var T={
+      en:{tag:'music production · mixing/mastering · music business',
+          bio1:'producer and audio engineer in monterrey, nuevo león. co-founder of radical records.',
+          bio2:'i bring artists\u2019 projects into a tangible space, from the musical and creative side.',
+          services:'services', s1:'music production', s2:'mixing', s3:'mastering',
+          contact:'contact', quote:'for a quote on your project, message me on instagram:'}
+    };
+    var nodes=document.querySelectorAll('[data-i18n]'), es={};
+    nodes.forEach(function(n){ es[n.dataset.i18n]=n.textContent; });
+    T.es=es;
+    var btns=document.querySelectorAll('[data-set-lang]');
+    function set(l){
+      nodes.forEach(function(n){ n.textContent=T[l][n.dataset.i18n]; });
+      document.documentElement.lang = l==='en' ? 'en' : 'es-MX';
+      btns.forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.setLang===l); });
+      try{ localStorage.setItem('lang',l); }catch(e){}
+    }
+    btns.forEach(function(b){ b.addEventListener('click',function(){ set(b.dataset.setLang); }); });
+    var saved; try{ saved=localStorage.getItem('lang'); }catch(e){}
+    set(saved || (/^es/i.test(navigator.language||'es') ? 'es' : 'en'));
+  })();
+
   // efecto máquina de escribir en el nombre
   (function(){
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
