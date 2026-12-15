@@ -142,7 +142,7 @@
   // fondo: ondas en ascii; se aceleran cuando suena el reproductor
   (function(){
     var pre=document.getElementById('ascii'), au=document.getElementById('audio');
-    var RAMP=' ..-~~=+*', cols=0, rows=0, t=0, e=1, last=0;
+    var RAMP=' .-:/=+*#@', cols=0, rows=0, t=0, e=1, last=0;
     var still=matchMedia('(prefers-reduced-motion: reduce)').matches;
     function size(){
       var m=document.createElement('span'); m.textContent='MMMMMMMMMM';
@@ -154,9 +154,10 @@
       var out='', n=RAMP.length-1;
       for(var y=0;y<rows;y++){
         for(var x=0;x<cols;x++){
-          var v=Math.sin(x*.11+t)+Math.sin(y*.21-t*.8+x*.04)+Math.sin((x+y*1.6)*.06+t*.45)*e;
-          v=(v+2+e)/(4+2*e);
-          out+=RAMP[Math.max(0,Math.min(n,Math.round(v*v*n*1.15)))];
+          var dx=x-cols*.5, dy=(y-rows*.45)*2, d=Math.sqrt(dx*dx+dy*dy);
+          var v=Math.sin(x*.11+t*1.3)+Math.sin(y*.23-t*1.1+x*.05)+Math.sin((x+y*1.6)*.06+t*.6)+Math.sin(d*.22-t*2.2)*.8*e;
+          v=(v+3+.8*e)/(6+1.6*e);
+          out+=RAMP[Math.max(0,Math.min(n,Math.round(v*v*n*1.5)))];
         }
         out+='\n';
       }
@@ -167,7 +168,7 @@
       if(now-last<50) return;            // ~20 cuadros por segundo
       var dt=Math.min(.1,(now-last)/1000); last=now;
       e+=(((au&&!au.paused)?1.9:1)-e)*.04;
-      t+=dt*.7*e;
+      t+=dt*1.6*e;
       draw();
     }
     size(); draw();
