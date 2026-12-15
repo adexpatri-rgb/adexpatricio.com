@@ -147,8 +147,6 @@
     var RAMP=' .-:/=+*#@', cols=0, rows=0, cx=0, cy=0, t=0, rp=0, last=0;
     var L=0, B=0, H=0;            // nivel, graves, agudos (suavizados, 0..1)
     var ctx, an, buf;
-    var still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-
     // analizador de audio: se crea con el primer clic en el reproductor (los navegadores lo exigen)
     function initAudio(){
       try{
@@ -218,7 +216,7 @@
     size(); draw();
     addEventListener('resize',function(){ size(); draw(); });
     if(document.fonts) document.fonts.ready.then(function(){ size(); draw(); });
-    if(!still) requestAnimationFrame(loop);
+    requestAnimationFrame(loop);   // también en celular y con "reducir movimiento" (es lento y tenue)
   })();
 
   // reproductor "my work": fragmentos de 45 s alojados en el sitio
