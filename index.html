@@ -88,10 +88,12 @@
   // la foto "flota": se inclina un poco hacia el cursor (solo con mouse)
   (function(){
     var img=document.getElementById('foto');
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !matchMedia('(hover: hover)').matches) return;
-    var MAX=7, tx=0, ty=0, x=0, y=0, ready=false;
-    img.addEventListener('animationend',function(){ ready=true; img.style.animation='none'; loop(); });
-    document.addEventListener('mousemove',function(e){
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var MAX=7, tx=0, ty=0, x=0, y=0;
+    // arranca cuando termina la entrada (1.2 s), sin depender de eventos
+    setTimeout(function(){ img.style.animation='none'; loop(); },1300);
+    window.addEventListener('pointermove',function(e){
+      if(e.pointerType==='touch') return;
       tx=(e.clientX/innerWidth-.5)*2; ty=(e.clientY/innerHeight-.5)*2;
     });
     document.addEventListener('mouseleave',function(){ tx=0; ty=0; });
