@@ -54,8 +54,10 @@
   .play:hover{background:var(--text);color:var(--bg)}
   .play svg{width:14px;height:14px}
   .bar{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:12px;color:var(--muted)}
-  .bar button{font:inherit;font-size:18px;line-height:1;color:var(--muted);background:none;border:0;cursor:pointer;padding:0 2px}
-  .bar button:hover{color:var(--text)}
+  .ctrls{display:flex;align-items:center;gap:6px;flex:none}
+  .skip{width:32px;height:32px;border-radius:50%;border:0;background:none;color:var(--text);cursor:pointer;display:grid;place-items:center;transition:background .2s}
+  .skip:hover{background:var(--line)}
+  .skip svg{width:13px;height:13px}
   .seek{flex:1;height:14px;cursor:pointer;position:relative}
   .seek::before{content:"";position:absolute;left:0;right:0;top:6px;height:1px;background:var(--line)}
   .seek i{position:absolute;left:0;top:6px;height:1px;background:var(--text);width:0}
@@ -86,15 +88,21 @@
       <div class="track">
         <img class="cover" id="cover" src="img/covers/besos-a-las-12.jpg" alt="" width="56" height="56">
         <div class="meta" id="meta"><b id="title">BESOS A LAS 12</b><span id="artist">Young God</span></div>
-        <button class="play" id="play" type="button" aria-label="play">
-          <svg id="icon" viewBox="0 0 14 14" fill="currentColor"><path d="M3 1.5v11l9.5-5.5z"/></svg>
-        </button>
+        <div class="ctrls">
+          <button class="skip" type="button" id="prev" aria-label="anterior">
+            <svg viewBox="0 0 14 14" fill="currentColor"><path d="M2 2h1.6v10H2zM12 2v10L4.5 7z"/></svg>
+          </button>
+          <button class="play" id="play" type="button" aria-label="play">
+            <svg id="icon" viewBox="0 0 14 14" fill="currentColor"><path d="M3 1.5v11l9.5-5.5z"/></svg>
+          </button>
+          <button class="skip" type="button" id="next" aria-label="siguiente">
+            <svg viewBox="0 0 14 14" fill="currentColor"><path d="M10.4 2H12v10h-1.6zM2 2v10l7.5-5z"/></svg>
+          </button>
+        </div>
       </div>
       <div class="bar">
-        <button type="button" id="prev" aria-label="anterior">‹</button>
         <div class="seek" id="seek"><i id="prog"></i></div>
         <span class="time" id="time">0:00</span>
-        <button type="button" id="next" aria-label="siguiente">›</button>
       </div>
       <a class="sp" id="sp" href="#" target="_blank" rel="noopener"><span data-i18n="sp">escuchar completa en spotify</span> ↗</a>
       <audio id="audio" preload="none"></audio>
