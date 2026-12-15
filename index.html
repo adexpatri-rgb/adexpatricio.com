@@ -23,6 +23,8 @@
   .polaroid{width:min(260px,64vw);height:auto;display:block;margin:0 auto 48px;
     box-shadow:0 1px 2px rgba(0,0,0,.06),0 12px 40px rgba(0,0,0,.08);
     transform:rotate(-1.2deg);animation:in 1.2s ease-out both}
+  .float{perspective:900px;width:min(260px,64vw);margin:0 auto 48px}
+  .float .polaroid{margin:0}
   h1{font-weight:400;font-size:28px;letter-spacing:.02em}
   h1 .cursor{display:inline-block;width:.55em;border-bottom:2px solid var(--text);margin-left:2px;animation:blink 1s steps(1) infinite}
   .tag{color:var(--muted);margin-top:6px}
@@ -54,7 +56,7 @@
       <button type="button" data-set-lang="es" aria-pressed="true">es</button> /
       <button type="button" data-set-lang="en" aria-pressed="false">en</button>
     </div>
-    <img class="polaroid" src="img/adex.jpg" alt="adex patricio" width="988" height="1252">
+    <div class="float"><img class="polaroid" id="foto" src="img/adex.jpg" alt="adex patricio" width="988" height="1252"></div>
     <h1><span id="name">adex patricio</span><span class="cursor" aria-hidden="true"></span></h1>
     <p class="tag" data-i18n="tag">producción musical · mezcla/master · music business</p>
   </header>
@@ -83,6 +85,24 @@
 
 </main>
 <script>
+  // la foto "flota": se inclina un poco hacia el cursor (solo con mouse)
+  (function(){
+    var img=document.getElementById('foto');
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !matchMedia('(hover: hover)').matches) return;
+    var MAX=7, tx=0, ty=0, x=0, y=0, ready=false;
+    img.addEventListener('animationend',function(){ ready=true; img.style.animation='none'; loop(); });
+    document.addEventListener('mousemove',function(e){
+      tx=(e.clientX/innerWidth-.5)*2; ty=(e.clientY/innerHeight-.5)*2;
+    });
+    document.addEventListener('mouseleave',function(){ tx=0; ty=0; });
+    function loop(){
+      x+=(tx-x)*.06; y+=(ty-y)*.06;
+      img.style.transform='rotateY('+(x*MAX).toFixed(2)+'deg) rotateX('+(-y*MAX).toFixed(2)+'deg) rotate(-1.2deg)';
+      img.style.boxShadow='0 1px 2px rgba(0,0,0,.06),'+(-x*14).toFixed(1)+'px '+(12-y*8).toFixed(1)+'px 40px rgba(0,0,0,.09)';
+      requestAnimationFrame(loop);
+    }
+  })();
+
   // español / inglés
   (function(){
     var T={
