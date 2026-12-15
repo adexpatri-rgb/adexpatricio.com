@@ -41,6 +41,27 @@
   .lang button[aria-pressed="true"]{color:var(--text);text-decoration:underline;text-underline-offset:4px}
   .lang button:hover{color:var(--text)}
 
+  /* reproductor */
+  .player{width:min(340px,100%);margin:56px auto 0;text-align:left}
+  .player .label{font-size:13px;color:var(--muted);letter-spacing:.12em;margin-bottom:14px;display:flex;justify-content:space-between}
+  .track{display:flex;align-items:center;gap:14px}
+  .cover{width:56px;height:56px;flex:none;object-fit:cover;box-shadow:0 1px 2px rgba(0,0,0,.08),0 6px 16px rgba(0,0,0,.08);transition:opacity .35s}
+  .meta{flex:1;min-width:0;line-height:1.35;transition:opacity .35s}
+  .meta b{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .meta span{color:var(--muted);font-size:14px}
+  .fade{opacity:0}
+  .play{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--text);background:none;color:var(--text);cursor:pointer;display:grid;place-items:center;transition:background .2s,color .2s}
+  .play:hover{background:var(--text);color:var(--bg)}
+  .play svg{width:14px;height:14px}
+  .bar{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:12px;color:var(--muted)}
+  .bar button{font:inherit;font-size:18px;line-height:1;color:var(--muted);background:none;border:0;cursor:pointer;padding:0 2px}
+  .bar button:hover{color:var(--text)}
+  .seek{flex:1;height:14px;cursor:pointer;position:relative}
+  .seek::before{content:"";position:absolute;left:0;right:0;top:6px;height:1px;background:var(--line)}
+  .seek i{position:absolute;left:0;top:6px;height:1px;background:var(--text);width:0}
+  .time{min-width:34px;text-align:right;font-variant-numeric:tabular-nums}
+  .sp{display:inline-block;margin-top:10px;font-size:12px;color:var(--muted)}
+
   footer{color:var(--muted);font-size:13px;text-align:center;padding-top:24px}
 
   @keyframes in{from{opacity:0;transform:rotate(-1.2deg) translateY(12px)}to{opacity:1;transform:rotate(-1.2deg)}}
@@ -59,6 +80,25 @@
     <div class="float"><img class="polaroid" id="foto" src="img/adex.jpg" alt="adex patricio" width="988" height="1252"></div>
     <h1><span id="name">adex patricio</span><span class="cursor" aria-hidden="true"></span></h1>
     <p class="tag" data-i18n="tag">producción musical · mezcla/master · music business</p>
+
+    <div class="player" id="player">
+      <div class="label"><span>my work</span><span id="count">1/4</span></div>
+      <div class="track">
+        <img class="cover" id="cover" src="img/covers/besos-a-las-12.jpg" alt="" width="56" height="56">
+        <div class="meta" id="meta"><b id="title">BESOS A LAS 12</b><span id="artist">Young God</span></div>
+        <button class="play" id="play" type="button" aria-label="play">
+          <svg id="icon" viewBox="0 0 14 14" fill="currentColor"><path d="M3 1.5v11l9.5-5.5z"/></svg>
+        </button>
+      </div>
+      <div class="bar">
+        <button type="button" id="prev" aria-label="anterior">‹</button>
+        <div class="seek" id="seek"><i id="prog"></i></div>
+        <span class="time" id="time">0:00</span>
+        <button type="button" id="next" aria-label="siguiente">›</button>
+      </div>
+      <a class="sp" id="sp" href="#" target="_blank" rel="noopener"><span data-i18n="sp">escuchar completa en spotify</span> ↗</a>
+      <audio id="audio" preload="none"></audio>
+    </div>
   </header>
 
   <section>
@@ -85,6 +125,47 @@
 
 </main>
 <script>
+  // reproductor "my work": fragmentos de 45 s alojados en el sitio
+  (function(){
+    var T=[
+      {t:'BESOS A LAS 12', a:'Young God', f:'besos-a-las-12', id:'2gRVtvLGncuXdX74CbMDlj'},
+      {t:'Si Fuera por Mí', a:'María Cerna', f:'si-fuera-por-mi', id:'0A4T4g0XPiJtka8vnTozy3'},
+      {t:'Desierto', a:'FRAN', f:'desierto', id:'3xWDZ5IkHjwknoUCPrkP7B'},
+      {t:'FUCK THE CLUB UP', a:'Young God', f:'fuck-the-club-up', id:'1A3qW5SCLeOaJ58bHhOM9l'}
+    ];
+    var $=function(i){return document.getElementById(i)}, au=$('audio'), i=0;
+    var PLAY='<path d="M3 1.5v11l9.5-5.5z"/>', PAUSE='<path d="M2.5 1.5h3v11h-3zM8.5 1.5h3v11h-3z"/>';
+    T.forEach(function(x){ new Image().src='img/covers/'+x.f+'.jpg'; });
+    function fmt(s){ s=Math.max(0,Math.floor(s||0)); return Math.floor(s/60)+':'+('0'+s%60).slice(-2); }
+    function load(n,autoplay){
+      i=(n+T.length)%T.length; var x=T[i];
+      $('cover').classList.add('fade'); $('meta').classList.add('fade');
+      setTimeout(function(){
+        $('cover').src='img/covers/'+x.f+'.jpg'; $('title').textContent=x.t; $('artist').textContent=x.a;
+        $('cover').classList.remove('fade'); $('meta').classList.remove('fade');
+      },200);
+      $('count').textContent=(i+1)+'/'+T.length;
+      $('sp').href='https://open.spotify.com/track/'+x.id;
+      au.src='audio/'+x.f+'.mp3'; $('prog').style.width='0'; $('time').textContent='0:00';
+      if(autoplay) au.play();
+    }
+    $('play').onclick=function(){ au.paused ? au.play() : au.pause(); };
+    $('prev').onclick=function(){ load(i-1,!au.paused); };
+    $('next').onclick=function(){ load(i+1,!au.paused); };
+    au.onplay=function(){ $('icon').innerHTML=PAUSE; $('play').setAttribute('aria-label','pause'); };
+    au.onpause=function(){ $('icon').innerHTML=PLAY; $('play').setAttribute('aria-label','play'); };
+    au.onended=function(){ load(i+1,true); };
+    au.ontimeupdate=function(){
+      $('prog').style.width=(au.duration? au.currentTime/au.duration*100 : 0)+'%';
+      $('time').textContent=fmt(au.currentTime);
+    };
+    $('seek').onclick=function(e){
+      if(!au.duration) return;
+      var r=this.getBoundingClientRect(); au.currentTime=(e.clientX-r.left)/r.width*au.duration;
+    };
+    load(0,false);
+  })();
+
   // la foto "flota": se inclina un poco hacia el cursor (solo con mouse)
   (function(){
     var img=document.getElementById('foto');
@@ -112,7 +193,8 @@
           bio1:'producer and audio engineer in monterrey, nuevo león. co-founder of radical records.',
           bio2:'i bring artists\u2019 projects into a tangible space, from the musical and creative side.',
           services:'services', s1:'music production', s2:'mixing', s3:'mastering',
-          contact:'contact', quote:'for a quote on your project, message me on instagram:'}
+          contact:'contact', quote:'for a quote on your project, message me on instagram:',
+          sp:'listen to the full song on spotify'}
     };
     var nodes=document.querySelectorAll('[data-i18n]'), es={};
     nodes.forEach(function(n){ es[n.dataset.i18n]=n.textContent; });
