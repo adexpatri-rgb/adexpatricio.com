@@ -19,10 +19,11 @@
   a:hover{border-color:var(--text)}
   main{max-width:560px;margin:0 auto;padding:12vh 24px 80px;position:relative;z-index:1}
   /* fondo de ondas ascii */
-  #ascii{position:fixed;inset:0;margin:0;z-index:0;pointer-events:none;overflow:hidden;white-space:pre;
+  body{position:relative}
+  #ascii{position:absolute;top:0;left:0;right:0;margin:0;z-index:0;pointer-events:none;overflow:hidden;white-space:pre;
     color:#cdc9c0;font:12px/14px 'Courier Prime','Courier New',monospace;user-select:none;
-    -webkit-mask-image:radial-gradient(ellipse 42% 60% at 50% 45%,rgba(0,0,0,.18),#000 85%);
-            mask-image:radial-gradient(ellipse 42% 60% at 50% 45%,rgba(0,0,0,.18),#000 85%)}
+    -webkit-mask-image:linear-gradient(90deg,#000,rgba(0,0,0,.2) 32%,rgba(0,0,0,.2) 68%,#000);
+            mask-image:linear-gradient(90deg,#000,rgba(0,0,0,.2) 32%,rgba(0,0,0,.2) 68%,#000)}
 
   .hero{text-align:center;margin-bottom:72px}
   .polaroid{width:min(260px,64vw);height:auto;display:block;margin:0 auto 48px;
@@ -47,7 +48,7 @@
   .lang button:hover{color:var(--text)}
 
   /* reproductor */
-  .player{width:min(340px,100%);margin:56px auto 0;text-align:left}
+  .player{width:min(370px,100%);margin:56px auto 0;text-align:left;background:var(--bg);border:1px solid var(--line);padding:16px 18px 14px;box-shadow:0 8px 30px rgba(0,0,0,.04)}
   .player .label{font-size:13px;color:var(--muted);letter-spacing:.12em;margin-bottom:14px;display:flex;justify-content:space-between}
   .track{display:flex;align-items:center;gap:14px}
   .cover{width:56px;height:56px;flex:none;object-fit:cover;box-shadow:0 1px 2px rgba(0,0,0,.08),0 6px 16px rgba(0,0,0,.08);transition:opacity .35s}
@@ -139,22 +140,28 @@
 
 </main>
 <script>
-  // fondo: ondas en ascii; se aceleran cuando suena el reproductor
+  // fondo: ondas en ascii pegadas a la página (se desplazan con el scroll); se aceleran cuando suena el reproductor
   (function(){
     var pre=document.getElementById('ascii'), au=document.getElementById('audio');
-    var RAMP=' .-:/=+*#@', cols=0, rows=0, t=0, e=1, last=0;
+    var RAMP=' .-:/=+*#@', cols=0, rows=0, cx=0, cy=0, t=0, e=1, last=0;
     var still=matchMedia('(prefers-reduced-motion: reduce)').matches;
     function size(){
       var m=document.createElement('span'); m.textContent='MMMMMMMMMM';
       m.style.cssText='position:absolute;visibility:hidden;font:12px Courier Prime,Courier New,monospace';
       document.body.appendChild(m); var cw=m.getBoundingClientRect().width/10||7.2; m.remove();
-      cols=Math.ceil(innerWidth/cw)+1; rows=Math.ceil(innerHeight/14)+1;
+      pre.style.height='0'; pre.textContent='';
+      var h=Math.max(document.documentElement.scrollHeight, innerHeight);
+      cols=Math.ceil(document.documentElement.clientWidth/cw); rows=Math.floor(h/14);
+      pre.style.height=h+'px';
+      // las ondas circulares salen desde la foto
+      var r=document.getElementById('foto').getBoundingClientRect();
+      cx=(r.left+r.width/2)/cw; cy=(r.top+scrollY+r.height/2)/14;
     }
     function draw(){
       var out='', n=RAMP.length-1;
       for(var y=0;y<rows;y++){
         for(var x=0;x<cols;x++){
-          var dx=x-cols*.5, dy=(y-rows*.45)*2, d=Math.sqrt(dx*dx+dy*dy);
+          var dx=x-cx, dy=(y-cy)*2, d=Math.sqrt(dx*dx+dy*dy);
           var v=Math.sin(x*.11+t*1.3)+Math.sin(y*.23-t*1.1+x*.05)+Math.sin((x+y*1.6)*.06+t*.6)+Math.sin(d*.22-t*2.2)*.8*e;
           v=(v+3+.8*e)/(6+1.6*e);
           out+=RAMP[Math.max(0,Math.min(n,Math.round(Math.pow(v,2.6)*n*1.6)))];
@@ -165,10 +172,10 @@
     }
     function loop(now){
       requestAnimationFrame(loop);
-      if(now-last<50) return;            // ~20 cuadros por segundo
+      if(now-last<66) return;            // ~15 cuadros por segundo
       var dt=Math.min(.1,(now-last)/1000); last=now;
       e+=(((au&&!au.paused)?1.9:1)-e)*.04;
-      t+=dt*1.6*e;
+      t+=dt*.55*e;
       draw();
     }
     size(); draw();
