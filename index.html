@@ -205,7 +205,7 @@
       var k=A*(.5-.5*Math.cos(ph));
       if(Math.abs(k-lastK)<.01) return; lastK=k;
       if(k<.02){ pl.style.boxShadow=''; return; }
-      pl.style.boxShadow='0 0 0 '+(k*4).toFixed(2)+'px rgba(26,26,26,'+(.12+k*.78).toFixed(3)+'),0 8px 30px rgba(0,0,0,.04)';
+      pl.style.boxShadow='0 0 0 '+(k*2.5).toFixed(2)+'px rgba(26,26,26,'+(.12+k*.4).toFixed(3)+'),0 8px 30px rgba(0,0,0,.04)';
     }
 
     function size(){
