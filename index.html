@@ -194,19 +194,15 @@
       L=env(L,l,.35,.06); B=env(B,b,.6,.12); H=env(H,h,.4,.08);
     }
 
-    // borde del reproductor que "respira" con la música: más grueso y oscuro en cada golpe.
+    // borde del reproductor que "respira" mientras suena: sube y baja parejo (no sigue los golpes).
     // Es un anillo de sombra (no un borde real) para que nada dentro se mueva.
-    var pl=document.getElementById('player'), lastK=-1, Bm=null, P=0, fb;
+    var pl=document.getElementById('player'), lastK=-1, A=0, ph=0, lastB=0;
     function breathe(){
-      // golpe = cuántos dB suben los graves sobre su promedio reciente (los datos en bytes se saturan con música masterizada)
-      var hit=0;
-      if(an && !au.paused){
-        fb=fb||new Float32Array(an.frequencyBinCount); an.getFloatFrequencyData(fb);
-        var db=(fb[1]+fb[2])/2;
-        if(isFinite(db)){ if(Bm===null) Bm=db; var dd=db-Bm; hit=Math.max(0,(dd-1)/6); Bm+=dd*(dd>5?.25:.06); }   // si el nivel sube mucho (inicio del fragmento) el promedio lo alcanza rápido
-      }
-      P=Math.max(Math.min(1,hit),P*.84);
-      var k=P;
+      var now=performance.now(), dt=Math.min(.1,(now-(lastB||now))/1000); lastB=now;
+      var on=!au.paused;
+      A+=((on?1:0)-A)*(on?.08:.15);          // entra y sale suave al dar play / pausa
+      ph+=dt*Math.PI*2/1.1;                   // un ciclo cada 1.1 s
+      var k=A*(.5-.5*Math.cos(ph));
       if(Math.abs(k-lastK)<.01) return; lastK=k;
       if(k<.02){ pl.style.boxShadow=''; return; }
       pl.style.boxShadow='0 0 0 '+(k*4).toFixed(2)+'px rgba(26,26,26,'+(.12+k*.78).toFixed(3)+'),0 8px 30px rgba(0,0,0,.04)';
