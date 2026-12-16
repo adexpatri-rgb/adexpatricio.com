@@ -194,6 +194,24 @@
       L=env(L,l,.35,.06); B=env(B,b,.6,.12); H=env(H,h,.4,.08);
     }
 
+    // borde del reproductor que "respira" con la música: más grueso y oscuro en cada golpe.
+    // Es un anillo de sombra (no un borde real) para que nada dentro se mueva.
+    var pl=document.getElementById('player'), lastK=-1, Bm=null, P=0, fb;
+    function breathe(){
+      // golpe = cuántos dB suben los graves sobre su promedio reciente (los datos en bytes se saturan con música masterizada)
+      var hit=0;
+      if(an && !au.paused){
+        fb=fb||new Float32Array(an.frequencyBinCount); an.getFloatFrequencyData(fb);
+        var db=(fb[1]+fb[2])/2;
+        if(isFinite(db)){ if(Bm===null) Bm=db; var dd=db-Bm; hit=Math.max(0,(dd-1)/6); Bm+=dd*(dd>5?.25:.06); }   // si el nivel sube mucho (inicio del fragmento) el promedio lo alcanza rápido
+      }
+      P=Math.max(Math.min(1,hit),P*.84);
+      var k=P;
+      if(Math.abs(k-lastK)<.01) return; lastK=k;
+      if(k<.02){ pl.style.boxShadow=''; return; }
+      pl.style.boxShadow='0 0 0 '+(k*4).toFixed(2)+'px rgba(26,26,26,'+(.12+k*.78).toFixed(3)+'),0 8px 30px rgba(0,0,0,.04)';
+    }
+
     function size(){
       var m=document.createElement('span'); m.textContent='MMMMMMMMMM';
       m.style.cssText='position:absolute;visibility:hidden;font:12px Courier Prime,Courier New,monospace';
@@ -227,6 +245,7 @@
       if(now-last<(playing?33:66)) return;          // ~30 fps con música, ~15 en silencio
       var dt=Math.min(.1,(now-last)/1000); last=now;
       listen();
+      breathe();
       t+=dt*(.22+L*1.4);                            // en silencio: muy lento
       rp+=dt*(.5+B*7);                              // los graves empujan las ondas desde la foto
       draw();
