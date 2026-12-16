@@ -4,10 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>adex patricio</title>
-<meta name="description" content="adex patricio — producción musical, mezcla y master. monterrey, mx.">
+<meta name="description" content="adex patricio — producción musical · mix/master · music business. monterrey, mx.">
 <meta property="og:title" content="adex patricio">
-<meta property="og:description" content="producción musical, mezcla y master.">
-<meta property="og:image" content="https://adexpatricio.com/img/adex.jpg">
+<meta property="og:description" content="producción musical · mix/master · music business. monterrey, mx.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://adexpatricio.com/">
+<meta property="og:site_name" content="adex patricio">
+<meta property="og:image" content="https://adexpatricio.com/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="adex patricio_">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://adexpatricio.com/img/og.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -120,10 +128,10 @@
         <div class="seek" id="seek"><i id="prog"></i></div>
         <span class="time" id="time">0:00</span>
       </div>
-      <a class="sp" id="sp" href="#" target="_blank" rel="noopener"><span data-i18n="sp">escuchar completa en spotify</span> ↗</a>
+      <a class="sp" id="sp" href="#" target="_blank" rel="noopener" data-goatcounter-click="spotify-cancion"><span data-i18n="sp">escuchar completa en spotify</span> ↗</a>
       <audio id="audio" preload="none"></audio>
     </div>
-    <a class="playlist" href="https://open.spotify.com/playlist/2RqpFDdTzXLgX0BMMIaXcz" target="_blank" rel="noopener"><span data-i18n="pl">playlist con todo mi trabajo</span> ↗</a>
+    <a class="playlist" href="https://open.spotify.com/playlist/2RqpFDdTzXLgX0BMMIaXcz" target="_blank" rel="noopener" data-goatcounter-click="spotify-playlist"><span data-i18n="pl">playlist con todo mi trabajo</span> ↗</a>
   </header>
 
   <section>
@@ -142,8 +150,8 @@
   <section>
     <h2 data-i18n="contact">contacto</h2>
     <p data-i18n="quote">para cotizar tu proyecto, escríbeme:</p>
-    <p><span data-i18n="byig">por instagram</span> <a href="https://instagram.com/adexpatricio" target="_blank" rel="noopener">@adexpatricio</a><br>
-      <span data-i18n="bymail">por correo</span> <a href="mailto:adex@radicalrecords.mx">adex@radicalrecords.mx</a></p>
+    <p><span data-i18n="byig">por instagram</span> <a href="https://instagram.com/adexpatricio" target="_blank" rel="noopener" data-goatcounter-click="contacto-instagram">@adexpatricio</a><br>
+      <span data-i18n="bymail">por correo</span> <a id="mail" data-goatcounter-click="contacto-correo">adex [arroba] radicalrecords.mx</a></p>
   </section>
 
   <footer>monterrey, mx</footer>
@@ -262,6 +270,12 @@
     $('play').onclick=function(){ au.paused ? au.play() : au.pause(); };
     $('prev').onclick=function(){ load(i-1,!au.paused); };
     $('next').onclick=function(){ load(i+1,!au.paused); };
+    // estadísticas: cuenta un "play" por canción y visita
+    var oido={};
+    au.addEventListener('play',function(){
+      var f=T[i].f; if(oido[f]) return; oido[f]=1;
+      if(window.goatcounter&&goatcounter.count) goatcounter.count({path:'play-'+f, title:T[i].t+' — '+T[i].a, event:true});
+    });
     au.onplay=function(){ $('icon').innerHTML=PAUSE; $('play').setAttribute('aria-label','pause'); };
     au.onpause=function(){ $('icon').innerHTML=PLAY; $('play').setAttribute('aria-label','play'); };
     au.onended=function(){ load(i+1,true); };
@@ -321,6 +335,12 @@
     set(saved || (/^es/i.test(navigator.language||'es') ? 'es' : 'en'));
   })();
 
+  // correo armado aquí para que los robots de spam no lo lean del HTML
+  (function(){
+    var m=document.getElementById('mail'), u='adex', d='radicalrecords'+'.'+'mx';
+    m.href='mail'+'to:'+u+'@'+d; m.textContent=u+'@'+d;
+  })();
+
   // efecto máquina de escribir en el nombre
   (function(){
     
@@ -329,5 +349,6 @@
     setTimeout(function t(){ el.textContent=txt.slice(0,++i); if(i<txt.length) setTimeout(t,90+Math.random()*60); },700);
   })();
 </script>
+<script data-goatcounter="https://adexpatricio.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
